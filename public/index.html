@@ -1,130 +1,234 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f4f8f6">
-  <title>SuroSehat — Layanan Kesehatan Surabaya</title>
+  <meta name="theme-color" content="#155E58">
+  <title>SuroSehat - Antrean dan layanan Puskesmas Surabaya</title>
+  <meta name="description" content="Cari Puskesmas di Surabaya, lihat layanan poli, dan pantau antrean dari rumah.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="/css/app.css">
-  <link rel="stylesheet" href="/css/refinements.css">
 </head>
-<body>
+<body class="auth-mode">
   <header class="topbar">
-    <a class="brand" href="#home" aria-label="SuroSehat, beranda">
-      <span class="brand-icon"><i class="bi bi-heart-pulse-fill"></i></span>
-      <span>Suro<span class="brand-light">Sehat</span><small>LAYANAN KESEHATAN SURABAYA</small></span>
+    <a class="brand" href="#dashboard" aria-label="SuroSehat, beranda" id="brandLink">
+      <i class="bi bi-heart-pulse" aria-hidden="true"></i>
+      <span>SuroSehat</span>
     </a>
     <nav id="mainNav" aria-label="Navigasi utama">
-      <a class="signed-nav" href="#dashboard">Ringkasan</a>
-      <a href="#facilities">Puskesmas</a>
-      <a href="#map">Peta</a>
-      <a href="#services">Layanan</a>
+      <a href="#dashboard">Ringkasan</a>
+      <a href="#facilities" class="patient-only-nav">Puskesmas</a>
+      <a href="#map" class="patient-only-nav">Peta</a>
+      <a href="#services" class="patient-only-nav">Layanan</a>
+      <a href="#admin" class="admin-only-nav hidden">Kelola</a>
     </nav>
     <div class="user-actions" id="userActions"></div>
-    <button class="mobile-menu" aria-label="Buka menu" onclick="document.body.classList.toggle('nav-open')"><i class="bi bi-list"></i></button>
+    <button class="mobile-menu" id="mobileMenu" aria-label="Buka menu" onclick="document.body.classList.toggle('nav-open')"><i class="bi bi-list" aria-hidden="true"></i></button>
   </header>
 
-  <main>
-    <section id="home" class="hero guest-only">
-      <div class="hero-copy">
-        <div class="eyebrow"><span></span>LAYANAN KESEHATAN KOTA SURABAYA</div>
-        <h1>Perawatan lebih dekat,<br><em>kunjungan lebih terencana.</em></h1>
-        <p>Temukan Puskesmas, lihat layanan yang tersedia, dan pantau antrean dalam satu tempat.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary btn-lg" href="#facilities">Cari Puskesmas <i class="bi bi-arrow-up-right"></i></a>
-          <button class="btn btn-outline btn-lg" onclick="openModal('registerModal')"><i class="bi bi-person-plus"></i> Buat akun pasien</button>
+  <main id="authShell" class="auth-shell">
+    <section id="loginPage" class="auth-page auth-login">
+      <div class="auth-layout">
+        <div class="auth-intro">
+          <p class="auth-kicker"><i class="bi bi-heart-pulse" aria-hidden="true"></i> SuroSehat Surabaya</p>
+          <h1>Masuk untuk mengakses layanan Puskesmas</h1>
+          <p class="auth-lede">Cari Puskesmas, ambil nomor antrean, dan pantau giliran Anda dari satu tempat yang tenang dan mudah dipakai.</p>
+          <div class="auth-points">
+            <span><i class="bi bi-ticket-perforated" aria-hidden="true"></i>Antrean daring</span>
+            <span><i class="bi bi-geo-alt" aria-hidden="true"></i>Peta fasilitas</span>
+            <span><i class="bi bi-shield-check" aria-hidden="true"></i>Akses akun aman</span>
+          </div>
         </div>
-        <div class="hero-note"><span class="note-icon"><i class="bi bi-geo-alt"></i></span><span>Informasi fasilitas kesehatan<br><strong>di seluruh Surabaya.</strong></span></div>
-      </div>
-      <div class="hero-art" aria-label="Ilustrasi tenaga kesehatan">
-        <div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div>
-        <div class="art-cross"><i class="bi bi-plus-lg"></i></div>
-        <div class="doctor-card">
-          <div class="sun"></div>
-          <div class="doctor-head"><div class="hair"></div><div class="face"><i></i><i></i><b></b></div></div>
-          <div class="coat"><span class="stethoscope">⌁</span><span class="pocket"></span></div>
-          <div class="availability"><span class="live-dot"></span><div><b>Sehat lebih terencana</b><small>Temukan layanan terdekat</small></div><i class="bi bi-heart-pulse-fill"></i></div>
-        </div>
-        <div class="floating-pill pill-top"><i class="bi bi-geo-alt-fill"></i><span><b>Surabaya</b><small>Jelajahi fasilitas</small></span></div>
-        <div class="floating-pill pill-bottom"><span class="pulse-icon"><i class="bi bi-calendar2-check"></i></span><span><b>Antrean terpantau</b><small>Informasi dalam satu tempat</small></span></div>
-      </div>
-    </section>
-
-    <section id="dashboard" class="workspace hidden">
-      <div class="workspace-heading">
-        <div>
-          <div class="eyebrow"><span class="live-dot"></span><span id="workspaceRole">RUANG PASIEN</span></div>
-          <h1 id="workspaceTitle">Selamat datang</h1>
-          <p id="workspaceSubtitle">Ringkasan layanan Anda akan tampil di sini.</p>
-        </div>
-        <div class="workspace-actions">
-          <a class="btn btn-outline" href="#facilities"><i class="bi bi-search"></i> Cari Puskesmas</a>
-          <button class="btn btn-primary patient-action" onclick="document.querySelector('#facilities').scrollIntoView({behavior:'smooth'})"><i class="bi bi-ticket-perforated"></i> Ambil antrean</button>
-          <a class="btn btn-primary admin-action hidden" href="#admin"><i class="bi bi-speedometer2"></i> Kelola layanan</a>
+        <div class="auth-card-wrap">
+          <form class="auth-card" id="loginForm" onsubmit="login(event)">
+            <p class="auth-card-kicker">Selamat datang kembali</p>
+            <h2>Masuk ke akun</h2>
+            <p class="modal-sub">Gunakan email dan kata sandi yang terdaftar.</p>
+            <label>Email<input required type="email" name="email" autocomplete="username" placeholder="nama@email.com"></label>
+            <label for="loginPassword">Kata sandi</label>
+            <div class="password-field"><input id="loginPassword" required type="password" name="password" autocomplete="current-password" placeholder="Masukkan kata sandi"><button class="password-toggle" type="button" aria-label="Tampilkan kata sandi" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button></div>
+            <div class="form-error" id="loginError" role="alert"></div>
+            <button class="btn btn-primary btn-full" type="submit">Masuk</button>
+            <p class="auth-switch">Belum punya akun? <button type="button" class="text-link" onclick="showAuthPage('register')">Daftar</button></p>
+          </form>
+          <p class="auth-note">Informasi layanan membantu perencanaan kunjungan, bukan pengganti saran tenaga kesehatan.</p>
         </div>
       </div>
-      <div class="workspace-stats" id="workspaceStats"></div>
-      <div class="workspace-panel patient-panel">
-        <div class="section-heading compact-heading"><div><div class="eyebrow">KUNJUNGAN ANDA</div><h2>Antrean <em>saya.</em></h2><p>Pantau status dan perkiraan waktu tunggu.</p></div><button class="small-btn" onclick="loadMine()"><i class="bi bi-arrow-clockwise"></i> Perbarui</button></div>
-        <div id="myQueues" class="cards"><div class="loading">Memuat antrean…</div></div>
-      </div>
     </section>
 
-    <section class="stats-strip guest-only" aria-label="Ringkasan layanan">
-      <div><span class="stat-icon"><i class="bi bi-hospital"></i></span><span><b id="facilityCount">—</b><small>Puskesmas terdaftar</small></span></div>
-      <div><span class="stat-icon green"><i class="bi bi-geo-alt"></i></span><span><b>Surabaya</b><small>31 kecamatan</small></span></div>
-      <div><span class="stat-icon lavender"><i class="bi bi-shield-check"></i></span><span><b>Informasi terpadu</b><small>Antrean dan fasilitas</small></span></div>
-      <div class="stat-callout"><span>Butuh bantuan menemukan layanan?</span><a href="#facilities">Mulai pencarian <i class="bi bi-arrow-right"></i></a></div>
-    </section>
-
-    <section id="admin" class="section admin-section hidden">
-      <div class="section-heading"><div><div class="eyebrow">PENGELOLAAN PUSKESMAS</div><h2>Operasional <em>hari ini.</em></h2><p>Kelola alur pasien dan kuota layanan dari satu panel.</p></div><button class="small-btn" onclick="loadAdmin()"><i class="bi bi-arrow-clockwise"></i> Perbarui</button></div>
-      <div id="adminStats" class="admin-stats"></div>
-      <div class="admin-grid">
-        <div class="admin-panel"><div class="panel-heading"><div><h3>Antrean hari ini</h3><p>Urutan panggilan mengikuti nomor antrean.</p></div><span class="panel-icon"><i class="bi bi-list-ol"></i></span></div><div id="adminQueues" class="queue-table"></div></div>
-        <div class="admin-panel"><div class="panel-heading"><div><h3>Kuota poli hari ini</h3><p>Perubahan dicatat dan dapat dibatalkan.</p></div><span class="panel-icon"><i class="bi bi-sliders"></i></span></div><div id="adminFacilities" class="quota-list"></div><button class="btn btn-outline undo-button" onclick="undoAdmin()"><i class="bi bi-arrow-counterclockwise"></i> Batalkan perubahan terakhir</button></div>
-      </div>
-    </section>
-
-    <section id="facilities" class="section facilities-section">
-      <div class="section-heading"><div><div class="eyebrow">TEMUKAN LAYANAN</div><h2>Puskesmas untuk <em>Anda.</em></h2><p>Cari berdasarkan nama, kecamatan, atau layanan.</p></div><span class="count-pill"><i class="bi bi-hospital"></i> <b id="facilityCountInline">32</b> fasilitas</span></div>
-      <div class="filters">
-        <label class="searchbox"><i class="bi bi-search"></i><input id="searchInput" placeholder="Cari nama, kecamatan, atau alamat…" aria-label="Cari Puskesmas"></label>
-        <select id="districtFilter" aria-label="Filter kecamatan"><option value="">Semua kecamatan</option></select>
-        <select id="sortFilter" aria-label="Urutkan Puskesmas"><option value="name">Nama A–Z</option><option value="district">Kecamatan A–Z</option></select>
-      </div>
-      <div class="cards" id="facilityCards"><div class="loading">Memuat fasilitas…</div></div>
-    </section>
-
-    <section id="map" class="map-section">
-      <div class="section-heading"><div><div class="eyebrow">JELAJAHI SURABAYA</div><h2>Lokasi dan <em>arah.</em></h2><p>Pilih penanda untuk melihat informasi Puskesmas dan membuat rute.</p></div><div class="map-legend"><span><i class="dot-blue"></i>Puskesmas</span><span><i class="dot-green"></i>Rumah sakit rujukan</span></div></div>
-      <div class="map-card"><div id="mapCanvas"></div><div class="map-caption"><i class="bi bi-info-circle"></i> Titik lokasi dapat dibuka untuk melihat detail fasilitas.</div></div>
-      <div class="routing"><div><i class="bi bi-signpost-2"></i><span><b>Navigasi rujukan</b><small>Perkiraan arah menuju rumah sakit tujuan.</small></span></div><select id="routeFrom"><option value="">Pilih Puskesmas asal</option></select><select id="routeTo"><option value="">Pilih rumah sakit tujuan</option></select><button class="btn btn-primary" onclick="findRoute()">Cari rute <i class="bi bi-arrow-right"></i></button></div>
-      <p id="routeResult" class="route-result"></p>
-    </section>
-
-    <section id="services" class="benefits guest-only">
-      <div><div class="eyebrow">LAYANAN SUROSEHAT</div><h2>Lebih siap sebelum<br><em>berkunjung.</em></h2><p>Informasi yang jelas membantu warga merencanakan kunjungan dan menemukan fasilitas yang dibutuhkan.</p><a class="text-link" href="#facilities">Jelajahi fasilitas <i class="bi bi-arrow-right"></i></a></div>
-      <div class="benefit-grid">
-        <article><span><i class="bi bi-calendar2-check"></i></span><h3>Antrean terencana</h3><p>Ambil antrean dan lihat posisi Anda di urutan layanan.</p></article>
-        <article><span><i class="bi bi-signpost-split"></i></span><h3>Peta fasilitas</h3><p>Temukan lokasi Puskesmas dan rumah sakit rujukan.</p></article>
-        <article><span><i class="bi bi-clipboard2-pulse"></i></span><h3>Riwayat kunjungan</h3><p>Pantau status dan perkiraan waktu antrean Anda.</p></article>
+    <section id="registerPage" class="auth-page auth-register hidden">
+      <div class="auth-layout">
+        <div class="auth-intro">
+          <p class="auth-kicker"><i class="bi bi-person-plus" aria-hidden="true"></i> Akun pasien baru</p>
+          <h1>Buat akun untuk mulai mengambil antrean</h1>
+          <p class="auth-lede">Dengan akun SuroSehat, Anda bisa mendaftar antrean poli, melihat riwayat kunjungan, dan memantau status giliran.</p>
+          <div class="auth-points">
+            <span><i class="bi bi-calendar2-check" aria-hidden="true"></i>Rencanakan kunjungan</span>
+            <span><i class="bi bi-clock-history" aria-hidden="true"></i>Riwayat antrean</span>
+            <span><i class="bi bi-hospital" aria-hidden="true"></i>32 Puskesmas</span>
+          </div>
+        </div>
+        <div class="auth-card-wrap">
+          <form class="auth-card" id="registerForm" onsubmit="register(event)">
+            <p class="auth-card-kicker">Daftar pasien</p>
+            <h2>Buat akun</h2>
+            <p class="modal-sub">Isi data dasar untuk menggunakan layanan antrean.</p>
+            <label>Nama lengkap<input required name="nama" autocomplete="name" placeholder="Nama sesuai identitas"></label>
+            <label>Email<input required type="email" name="email" autocomplete="email" placeholder="nama@email.com"></label>
+            <label>Kata sandi<input required type="password" name="password" minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter"></label>
+            <div class="form-error" id="registerError" role="alert"></div>
+            <button class="btn btn-primary btn-full" type="submit">Daftar akun</button>
+            <p class="auth-switch">Sudah punya akun? <button type="button" class="text-link" onclick="showAuthPage('login')">Masuk</button></p>
+          </form>
+          <p class="auth-note">Akun petugas dikelola oleh administrator sistem.</p>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer><a class="brand" href="#home"><span class="brand-icon"><i class="bi bi-heart-pulse-fill"></i></span><span>SuroSehat<small>LAYANAN KESEHATAN SURABAYA</small></span></a><span>Informasi membantu perencanaan kunjungan dan bukan pengganti saran tenaga kesehatan.</span><span>© 2026 SuroSehat</span></footer>
+  <main id="appShell" class="app-shell hidden">
+    <section id="dashboard" class="workspace">
+      <div class="workspace-heading">
+        <div>
+          <p class="workspace-kicker" id="workspaceRole">Ruang pasien</p>
+          <h1 id="workspaceTitle">Ringkasan</h1>
+          <p id="workspaceSubtitle">Antrean dan kunjungan Anda di Puskesmas Surabaya</p>
+        </div>
+        <div class="workspace-actions">
+          <a class="btn btn-secondary patient-action" href="#facilities"><i class="bi bi-search" aria-hidden="true"></i> Cari Puskesmas</a>
+          <button class="btn btn-primary patient-action" onclick="document.querySelector('#facilities').scrollIntoView({behavior:'smooth'})"><i class="bi bi-ticket-perforated" aria-hidden="true"></i> Ambil antrean</button>
+          <a class="btn btn-primary admin-action hidden" href="#admin"><i class="bi bi-sliders" aria-hidden="true"></i> Kelola layanan</a>
+        </div>
+      </div>
+      <div class="workspace-stats" id="workspaceStats"></div>
+      <div class="workspace-panel patient-panel">
+        <div class="compact-heading">
+          <div><h2>Antrean saya</h2><p>Pantau status dan perkiraan waktu tunggu</p></div>
+          <button class="small-btn" id="refreshMineBtn" onclick="loadMine({manual:true})"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Perbarui</button>
+        </div>
+        <div id="myQueues" class="queue-grid"><div class="loading">Memuat antrean...</div></div>
+        <div id="queueHistoryWrap" class="queue-history-wrap hidden">
+          <div class="compact-heading history-heading">
+            <div><h3>Riwayat antrean</h3><p>Antrean yang sudah selesai, dilewati, atau dibatalkan</p></div>
+          </div>
+          <div id="myQueueHistory" class="queue-grid queue-history-grid"></div>
+        </div>
+      </div>
+    </section>
 
-  <div id="loginModal" class="modal"><form class="modal-card" onsubmit="login(event)"><button type="button" class="close" onclick="closeModal('loginModal')" aria-label="Tutup">×</button><div class="eyebrow">SELAMAT DATANG KEMBALI</div><h2>Masuk ke akun</h2><p>Akses antrean dan informasi layanan Anda.</p><label>Email<input required type="email" name="email" autocomplete="username" placeholder="nama@email.com"></label><label>Kata sandi<input required type="password" name="password" autocomplete="current-password" placeholder="Kata sandi"></label><button class="btn btn-primary btn-full">Masuk <i class="bi bi-arrow-right"></i></button><div class="form-error" role="alert"></div></form></div>
-  <div id="registerModal" class="modal"><form class="modal-card" onsubmit="register(event)"><button type="button" class="close" onclick="closeModal('registerModal')" aria-label="Tutup">×</button><div class="eyebrow">BUAT AKUN PASIEN</div><h2>Mulai lebih mudah.</h2><p>Daftar untuk mengambil dan memantau antrean.</p><label>Nama lengkap<input required name="nama" autocomplete="name"></label><label>Email<input required type="email" name="email" autocomplete="email"></label><label>Kata sandi<input required type="password" name="password" minlength="8" autocomplete="new-password"></label><button class="btn btn-primary btn-full">Daftar akun</button><div class="form-error" role="alert"></div></form></div>
-  <div id="detailModal" class="modal"><div class="modal-card detail-card"><button class="close" onclick="closeModal('detailModal')" aria-label="Tutup">×</button><div id="detailContent"></div></div></div>
-  <div id="bookingModal" class="modal"><form id="bookingForm" class="modal-card" onsubmit="submitBooking(event)"><button type="button" class="close" onclick="closeModal('bookingModal')" aria-label="Tutup">×</button><div class="eyebrow">AMBIL ANTREAN</div><h2 id="bookingTitle">Pilih tanggal kunjungan</h2><p id="bookingService"></p><label>Tanggal kunjungan<input id="bookingDate" type="date" name="tanggal" required></label><button class="btn btn-primary btn-full">Konfirmasi antrean <i class="bi bi-arrow-right"></i></button><div class="form-error" role="alert"></div></form></div>
+    <section id="admin" class="section admin-section hidden">
+      <div class="section-heading">
+        <div><h2>Operasional hari ini</h2><p>Kelola alur pasien dan kuota layanan dari satu panel</p><p class="scope-note" id="adminScopeNote"></p></div>
+        <button class="small-btn" onclick="loadAdmin({manual:true})"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Perbarui</button>
+      </div>
+      <div id="adminStats" class="admin-stats"></div>
+      <div class="admin-grid">
+        <div class="admin-panel admin-panel-wide">
+          <div class="panel-heading panel-heading-row"><div><h3>Antrean pasien</h3><p>Antrean sesuai kewenangan. Pilih puskesmas/wilayah dan tanggal, lalu muat ulang dari server.</p></div>
+            <div class="admin-filters">
+              <label class="date-pick">Puskesmas
+                <select id="adminQueueFacility" onchange="loadAdmin()">
+                  <option value="all">Semua puskesmas kewenangan</option>
+                </select>
+              </label>
+              <label class="date-pick">Tanggal
+                <select id="adminQueueDate" onchange="loadAdmin()">
+                  <option value="upcoming" selected>Hari ini & mendatang</option>
+                  <option value="today">Hari ini saja</option>
+                  <option value="all">Semua tanggal</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div id="adminQueues" class="queue-table"></div>
+        </div>
+        <div class="admin-panel">
+          <div class="panel-heading"><div><h3>Pasien terdaftar</h3><p>Akun pasien yang tersimpan. NIK ditampilkan tersamar.</p></div></div>
+          <div id="adminPatients" class="queue-table"></div>
+        </div>
+        <div class="admin-panel">
+          <div class="panel-heading"><div><h3>Kuota poli hari ini</h3><p>Perubahan dicatat dan dapat dibatalkan</p></div></div>
+          <div id="adminFacilities" class="quota-list"></div>
+          <button class="btn btn-secondary undo-button" onclick="undoAdmin()"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Batalkan perubahan terakhir</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="facilities" class="section facilities-section">
+      <div class="section-heading">
+        <div><h2>Puskesmas di Surabaya</h2><p>Cari berdasarkan nama, kecamatan, atau layanan</p></div>
+        <span class="count"><i class="bi bi-hospital" aria-hidden="true"></i><b id="facilityCountInline">32</b> fasilitas</span>
+      </div>
+      <div class="filters">
+        <label class="searchbox"><i class="bi bi-search" aria-hidden="true"></i><input id="searchInput" placeholder="Cari Puskesmas" aria-label="Cari Puskesmas"></label>
+        <select id="districtFilter" aria-label="Filter kecamatan"><option value="">Semua kecamatan</option></select>
+        <select id="sortFilter" aria-label="Urutkan Puskesmas"><option value="name">Nama A-Z</option><option value="district">Kecamatan A-Z</option></select>
+      </div>
+      <div class="directory" id="facilityCards"><div class="loading">Memuat fasilitas...</div></div>
+    </section>
+
+    <section id="map" class="map-section">
+      <div class="map-inner">
+        <div class="section-heading">
+          <div><h2>Lokasi dan rute</h2><p>Pilih penanda untuk melihat Puskesmas dan mencari arah ke rumah sakit rujukan</p></div>
+          <div class="map-legend"><span><i class="legend-dot dot-puskesmas"></i>Puskesmas</span><span><i class="legend-dot dot-hospital"></i>Rumah sakit rujukan</span></div>
+        </div>
+        <div class="map-card"><div id="mapCanvas"></div></div>
+        <p class="map-caption">Titik lokasi dapat dibuka untuk melihat detail fasilitas</p>
+        <div class="routing">
+          <div class="routing-head"><h3>Navigasi rujukan</h3><p>Perkiraan rute terpendek ke rumah sakit tujuan</p></div>
+          <label class="field"><span>Dari</span><select id="routeFrom"><option value="">Pilih Puskesmas asal</option></select></label>
+          <label class="field"><span>Tujuan</span><select id="routeTo"><option value="">Pilih rumah sakit tujuan</option></select></label>
+          <button class="btn btn-primary" onclick="findRoute()">Cari rute <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+        </div>
+        <p id="routeResult" class="route-result" role="status"></p>
+      </div>
+    </section>
+
+    <section id="services" class="benefits">
+      <div class="benefits-copy">
+        <p class="section-kicker">Sebelum berangkat</p>
+        <h2>Datang dengan informasi yang cukup</h2>
+        <p>Alamat, layanan, dan posisi antrean tersedia sebelum Anda meninggalkan rumah.</p>
+        <a class="text-link" href="#facilities">Jelajahi fasilitas <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      <div class="benefit-list">
+        <article><span class="benefit-icon"><i class="bi bi-calendar2-check" aria-hidden="true"></i></span><div><h3>Antrean terencana</h3><p>Ambil nomor antrean dan lihat posisi Anda di urutan layanan.</p></div></article>
+        <article><span class="benefit-icon"><i class="bi bi-signpost-split" aria-hidden="true"></i></span><div><h3>Peta fasilitas</h3><p>Temukan lokasi Puskesmas dan rumah sakit rujukan.</p></div></article>
+        <article><span class="benefit-icon"><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i></span><div><h3>Riwayat kunjungan</h3><p>Pantau status dan perkiraan waktu antrean Anda.</p></div></article>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <a class="brand" href="#dashboard" aria-label="SuroSehat, beranda"><i class="bi bi-heart-pulse" aria-hidden="true"></i><span>SuroSehat</span></a>
+      <p>Informasi membantu perencanaan kunjungan dan bukan pengganti saran tenaga kesehatan.</p>
+      <p class="footer-meta"><span>&copy; 2026 SuroSehat</span><span class="footer-credit">Layanan Puskesmas Surabaya</span></p>
+    </footer>
+  </main>
+
+  <div id="detailModal" class="modal"><div class="modal-card detail-card"><button class="close" onclick="closeModal('detailModal')" aria-label="Tutup"><i class="bi bi-x-lg" aria-hidden="true"></i></button><div id="detailContent"></div></div></div>
+  <div id="bookingModal" class="modal"><form id="bookingForm" class="modal-card booking-card" onsubmit="submitBooking(event)" novalidate><button type="button" class="close" onclick="closeModal('bookingModal')" aria-label="Tutup"><i class="bi bi-x-lg" aria-hidden="true"></i></button><p class="modal-kicker">Data pasien</p><h2 id="bookingTitle">Ambil antrean</h2><p class="modal-sub" id="bookingService"></p>
+    <label>Nama lengkap<input id="bookingName" name="nama_lengkap" autocomplete="off" placeholder="Masukkan nama lengkap" required><span class="field-error" id="err-nama_lengkap"></span></label>
+    <div class="form-row">
+      <label>NIK<input id="bookingNik" name="nik" inputmode="numeric" autocomplete="off" placeholder="16 digit NIK" maxlength="16" pattern="\d{16}" required><span class="field-error" id="err-nik"></span></label>
+      <label>Nomor HP<input id="bookingPhone" name="no_hp" inputmode="tel" autocomplete="off" placeholder="08xxxxxxxxxx" maxlength="15" required><span class="field-error" id="err-no_hp"></span></label>
+    </div>
+    <label>Tanggal kunjungan<input id="bookingDate" type="date" name="tanggal" required><span class="field-error" id="err-tanggal"></span></label>
+    <p class="form-note"><i class="bi bi-shield-check" aria-hidden="true"></i>Data pasien digunakan untuk keperluan antrean dan dijaga kerahasiaannya.</p>
+    <div class="form-error" id="bookingError" role="alert"></div>
+    <button class="btn btn-primary btn-full" type="submit" id="bookingSubmit">Konfirmasi antrean</button>
+  </form></div>
+  <div id="bookingSuccessModal" class="modal"><div class="modal-card booking-success-card"><button type="button" class="close" onclick="closeModal('bookingSuccessModal')" aria-label="Tutup"><i class="bi bi-x-lg" aria-hidden="true"></i></button><div class="success-mark"><i class="bi bi-check2-circle" aria-hidden="true"></i></div><p class="modal-kicker">Antrean berhasil dibuat</p><h2>Antrean Anda siap</h2><p class="modal-sub" id="bookingSuccessMeta"></p><div class="success-ticket"><span class="success-label">Nomor antrean</span><strong class="success-number" id="bookingSuccessNumber"></strong><span class="success-name" id="bookingSuccessName"></span></div><p class="form-note">Simpan nomor antrean ini dan datang sesuai jadwal puskesmas.</p><button class="btn btn-primary btn-full" type="button" onclick="closeModal('bookingSuccessModal');document.querySelector('#dashboard').scrollIntoView({behavior:'smooth'})">Lihat antrean saya</button></div></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="/js/app.js"></script>
 </body>
 </html>
+
+
+

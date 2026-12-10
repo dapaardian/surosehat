@@ -1,0 +1,20 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-f151197052-1280.jpg",
+   "files": [
+    "photo-f151197052-500.jpg",
+    "photo-f151197052-960.jpg",
+    "photo-f151197052-1280.jpg"
+   ],
+   "id": "f151197052",
+   "alt": "Surabaya Aerial 1",
+   "by": "Slleong",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Surabaya_Aerial_1.jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}
